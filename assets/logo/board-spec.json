@@ -1,0 +1,36 @@
+{
+  "brand": "Corbro",
+  "tagline": "Your web apps, one corner away",
+  "brief": "A macOS panel that lives in a screen corner and opens your web apps (chat, mail, docs and more) when the cursor touches it. Each space has its own profile. It should feel fast, quiet and precise.",
+  "adjectives": ["fast", "quiet", "precise", "native"],
+  "criteria": "Success: readable at 16 px in the menu bar, ownable diagonal gesture, works in one colour and on dark.",
+  "industry": "software",
+  "nav": ["Features", "Spaces", "Download"],
+  "brand_color": "#4f6bff",
+  "tile_color": "#14151a",
+  "greyscale": false,
+  "designer": "Corbro",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Sliding Corner",
+      "symbol": "corbro-mark.svg",
+      "lockup": "corbro-horizontal.svg",
+      "stacked": "corbro-stacked.svg",
+      "symbol_on_tile": "corbro-mark-reversed.svg",
+      "lockup_on_tile": "corbro-horizontal-reversed.svg",
+      "stacked_on_tile": "corbro-stacked-reversed.svg",
+      "symbol_on_dark": "corbro-mark-reversed.svg",
+      "lockup_on_dark": "corbro-horizontal-reversed.svg",
+      "stacked_on_dark": "corbro-stacked-reversed.svg",
+      "idea": "A square cut on the diagonal, its corner slid outward: the panel slipping out of the screen corner.",
+      "rationale": [
+        "Encodes the product gesture: a panel arriving diagonally from the corner",
+        "One accent colour on the moving piece carries the brand",
+        "Solid shapes stay legible at 16 px in the menu bar"
+      ]
+    }
+  ],
+  "recommendation": "Sliding Corner, built from two solid shapes and one accent, reads from the menu bar to the Dock.",
+  "next_steps": ["Approve the direction", "Ship the app icon and menu bar icon", "Apply the guidelines to the site"]
+}

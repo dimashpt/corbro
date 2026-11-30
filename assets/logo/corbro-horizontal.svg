@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="35 35 908 186" role="img" aria-label="Corbro">
+  <title>Corbro</title>
+  <path fill="#14151a" d="M75 35H171A40 40 0 0 1 211 75V79L79 211H75A40 40 0 0 1 35 171V75A40 40 0 0 1 75 35Z"/>
+  <path fill="#4f6bff" d="M221 105V181A40 40 0 0 1 181 221H105Z"/>
+  <g transform="translate(285 53)"><path fill="none" stroke="#14151a" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M78.3 76.2A37 37 0 1 0 78.3 123.8M135 100a37 37 0 1 0 74 0a37 37 0 1 0 -74 0ZM257 63V137M257 97A34 34 0 0 1 291 63H305M353 13V137M427 100a37 37 0 1 0 -74 0a37 37 0 1 0 74 0ZM475 63V137M475 97A34 34 0 0 1 509 63H523M571 100a37 37 0 1 0 74 0a37 37 0 1 0 -74 0Z"/></g>
+</svg>

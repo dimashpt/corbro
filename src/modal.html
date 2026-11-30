@@ -1,0 +1,265 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; img-src https: data:; script-src 'self' 'unsafe-inline'">
+<style>
+  :root { color-scheme: light dark; --bg: #14151a; --bg2: #1b1c22; --bg3: #2a2b33; --bg4: #363845; --fg: #e6e6ea; --muted: #8d8e99; --accent: #4f6bff; }
+  @media (prefers-color-scheme: light) { :root { --bg: #f6f6f8; --bg2: #ffffff; --bg3: #e4e4ea; --bg4: #d3d3dc; --fg: #1c1d22; --muted: #6b6c78; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; color: var(--fg); font: 13px -apple-system, system-ui, sans-serif; user-select: none; }
+  #backdrop { position: fixed; inset: 0; display: flex; overflow-y: auto; padding: 16px; background: rgba(0, 0, 0, .5); }
+  .card { margin: auto; width: 100%; max-width: 340px; display: none; flex-direction: column; gap: 12px; padding: 18px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--bg3); box-shadow: 0 12px 40px rgba(0, 0, 0, .45); }
+  .card.open { display: flex; }
+  .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+  .head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .x { width: 26px; height: 26px; padding: 0; display: grid; place-items: center; background: transparent; color: var(--muted); }
+  .x svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  h3 { margin: 0; font-size: 12px; color: var(--muted); font-weight: 500; }
+  .preview { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--bg); border: 1px solid var(--bg3); font-weight: 600; color: var(--muted); overflow: hidden; }
+  .preview img { width: 28px; height: 28px; object-fit: contain; } .muted { color: var(--muted); font-weight: 400; margin-left: 6px; } p { margin: 0; color: var(--muted); }
+  input { padding: 9px 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg); color: inherit; font: inherit; user-select: text; }
+  input[type=range] { padding: 0; accent-color: var(--accent); }
+  .check { display: flex; align-items: center; gap: 8px; cursor: pointer; } .check input { width: auto; margin: 0; accent-color: var(--accent); }
+  .chips, .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+  .seg { padding: 3px; border-radius: 10px; background: var(--bg); }
+  button { padding: 8px 12px; border: 0; border-radius: 8px; background: var(--bg3); color: var(--fg); cursor: pointer; font: inherit; }
+  button:hover { background: var(--bg4); }
+  .seg button { flex: 1; padding: 7px; background: transparent; } .seg button.on { background: var(--bg4); }
+  #corners { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; aspect-ratio: 16/10; padding: 8px; border: 1px solid var(--bg3); border-radius: 10px; background: var(--bg); }
+  #corners button { border: 1px dashed var(--bg4); background: transparent; color: var(--muted); }
+  #corners button:hover { background: var(--bg3); } #corners button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .row { display: flex; gap: 8px; } .row button { flex: 1; }
+  select { padding: 9px 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg); color: inherit; font: inherit; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .prow input.swatch { flex: none; width: 22px; height: 22px; min-width: 22px; padding: 0; }
+  .swatch { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; flex: none; }
+  .swatch::-webkit-color-swatch-wrapper { padding: 0; }
+  .swatch::-webkit-color-swatch { border: 0; border-radius: 50%; }
+  .prow { display: flex; align-items: center; gap: 8px; }
+  .prow input { flex: 1; min-width: 0; padding: 6px 8px; }
+  .prow small { color: var(--muted); white-space: nowrap; }
+  .prow button { padding: 6px 10px; }
+  #profileList { display: flex; flex-direction: column; gap: 6px; }
+  .prompt-origin { color: var(--fg); font-weight: 600; word-break: break-all; }
+  #sources { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 300px; overflow-y: auto; }
+  #sources button { display: flex; flex-direction: column; gap: 6px; padding: 6px; text-align: left; border: 1px solid var(--bg3); background: var(--bg); }
+  #sources button:hover { border-color: var(--accent); }
+  #sources img { width: 100%; aspect-ratio: 16/10; object-fit: contain; border-radius: 6px; background: var(--bg3); }
+  #sources span { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #permList { display: flex; flex-direction: column; gap: 6px; }
+  .perm { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .perm .what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .perm .what b { color: var(--fg); font-weight: 500; }
+  .perm .val { color: var(--muted); } .perm .val.allow { color: #30a46c; } .perm .val.deny { color: #e5484d; }
+  .perm button { padding: 4px 8px; }
+  #screen { max-width: 440px; }
+  button.primary { background: var(--accent); color: #fff; } button.danger { background: #d64545; color: #fff; }
+</style></head>
+<body>
+<div id="backdrop">
+  <div class="card" id="settings">
+    <div class="head"><h2>Settings</h2><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <h3>Appearance</h3>
+    <div id="themes" class="seg"></div>
+    <h3>Sidebar width <span id="sbv" class="muted"></span></h3>
+    <input type="range" id="sb" min="32" max="96" step="1">
+    <label class="check"><input type="checkbox" id="tray"> Show menu bar icon</label>
+    <label class="check" id="loginRow"><input type="checkbox" id="login"> Open at login</label>
+    <h3>Profiles</h3>
+    <div id="profileList"></div>
+    <p id="profileMsg"></p>
+    <h3>Site permissions</h3>
+    <div id="permList"></div>
+    <h3>Open from corner</h3>
+    <div id="corners"></div>
+    <button id="testNotif">Send test notification</button>
+    <div class="row"><button id="quit">Quit Corbro</button><button id="done" class="primary">Done</button></div>
+  </div>
+  <form class="card" id="form">
+    <div class="head"><h2>Add Space</h2><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <input id="name" placeholder="Space name (e.g. Work chat)" required>
+    <input id="url" placeholder="https://example.com" required>
+    <label class="check"><input type="checkbox" id="ab"> Block ads and trackers</label>
+    <h3>Profile</h3>
+    <select id="pSel"></select>
+    <input id="pNew" placeholder="New profile name (e.g. Work)">
+    <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Create space</button></div>
+  </form>
+  <form class="card" id="edit">
+    <div class="head"><h2>Edit Space</h2><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <input id="ename" placeholder="Space name" required>
+    <h3>Icon</h3>
+    <div class="row" style="align-items:center"><div class="preview" id="preview"></div>
+      <input id="iconUrl" placeholder="Image URL (https://...)" style="flex:1;min-width:0"></div>
+    <div class="row"><button type="button" id="chooseFile">Choose file...</button><button type="button" id="resetIcon">Use site icon</button></div>
+    <p id="iconMsg"></p>
+    <label class="check"><input type="checkbox" id="eab"> Block ads and trackers</label>
+    <h3>Profile</h3>
+    <select id="epSel"></select>
+    <input id="epNew" placeholder="New profile name">
+    <p id="epNote"></p>
+    <div class="row"><button type="button" id="ecancel">Cancel</button><button class="primary">Save</button></div>
+  </form>
+  <div class="card" id="permission">
+    <div class="head"><h2>Permission request</h2><button type="button" class="x" data-close aria-label="Dismiss"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p><span class="prompt-origin" id="pOrigin"></span> wants to <span id="pWhat"></span>.</p>
+    <p id="pWhere"></p>
+    <div class="row"><button id="pDeny">Block</button><button id="pAllow" class="primary">Allow</button></div>
+  </div>
+  <div class="card" id="screen">
+    <div class="head"><h2>Share your screen</h2><button type="button" class="x" data-close aria-label="Cancel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p><span class="prompt-origin" id="sOrigin"></span> wants to share a screen or window. Choose what to share.</p>
+    <p id="sAccess"></p>
+    <button type="button" id="sSettings">Open Privacy Settings</button>
+    <div id="sources"></div>
+    <div class="row"><button id="sCancel">Cancel</button></div>
+  </div>
+  <div class="card" id="confirm">
+    <div class="head"><h2>Remove Space</h2><button type="button" class="x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p id="confirmText"></p>
+    <div class="row"><button id="no">Cancel</button><button id="yes" class="danger">Remove</button></div>
+  </div>
+</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const el = (t, c, txt) => Object.assign(document.createElement(t), { className: c, textContent: txt });
+  const CORNERS = [['top-left', 'Top left'], ['top-right', 'Top right'], ['bottom-left', 'Bottom left'], ['bottom-right', 'Bottom right']];
+  let S = { profiles: [], services: [] };
+  const NEW = '__new';
+  let pendingRemove = null, editId = null, iconValue = '', autoIcon = '';
+  // Fills a profile <select> and shows the name box only when "New profile" is chosen.
+  function bindProfile(sel, nameInput, selected) {
+    sel.replaceChildren();
+    for (const p of S.profiles) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; sel.append(o); }
+    const n = document.createElement('option'); n.value = NEW; n.textContent = 'New profile...'; sel.append(n);
+    sel.value = S.profiles.some((p) => p.id === selected) ? selected : (S.profiles[0]?.id ?? NEW);
+    const sync = () => {
+      nameInput.style.display = sel.value === NEW ? '' : 'none';
+      nameInput.required = sel.value === NEW;
+    };
+    sel.onchange = () => { sync(); if (sel.value === NEW) nameInput.focus(); };
+    if (!S.profiles.length) nameInput.value = nameInput.value || 'Personal';
+    sync();
+  }
+  const profilePayload = (sel, nameInput) => (sel.value === NEW ? { profileId: null, newProfileName: nameInput.value.trim() } : { profileId: sel.value, newProfileName: '' });
+  function setPreview(src, name) {
+    const p = $('preview'); p.replaceChildren();
+    if (!src) { p.textContent = (name || '?').slice(0, 2).toUpperCase(); return; }
+    const img = document.createElement('img'); img.src = src;
+    img.onerror = () => { p.textContent = (name || '?').slice(0, 2).toUpperCase(); };
+    p.append(img);
+  }
+
+  const close = () => { corbro.closeModal(); };
+  function show(kind, data = {}) {
+    for (const c of document.querySelectorAll('.card')) c.classList.remove('open');
+    $(kind).classList.add('open');
+    if (kind === 'form') { $('name').value = data.name ?? ''; $('url').value = data.url ?? ''; $('pNew').value = ''; $('ab').checked = false; bindProfile($('pSel'), $('pNew'), null); $(data.url ? 'name' : 'url').focus(); }
+    if (kind === 'edit') {
+      editId = data.id; autoIcon = data.icon || ''; iconValue = data.customIcon || '';
+      $('ename').value = data.name; $('iconMsg').textContent = '';
+      $('iconUrl').value = iconValue.startsWith('https:') ? iconValue : '';
+      $('iconUrl').placeholder = iconValue.startsWith('data:') ? 'Custom file selected' : 'Image URL (https://...)';
+      setPreview(iconValue || autoIcon, data.name);
+      $('epNew').value = ''; $('eab').checked = !!data.adblock; bindProfile($('epSel'), $('epNew'), data.profileId);
+      $('epSel').onchange = () => { $('epNew').style.display = $('epSel').value === NEW ? '' : 'none'; $('epNew').required = $('epSel').value === NEW; $('epNote').textContent = $('epSel').value === data.profileId ? '' : 'Moving closes this space\'s extra tabs and signs it in with the new profile.'; if ($('epSel').value === NEW) $('epNew').focus(); };
+    }
+    if (kind === 'permission') {
+      $('pOrigin').textContent = data.origin; $('pWhat').textContent = data.what;
+      $('pWhere').textContent = [data.space && 'Space: ' + data.space, data.profile && 'Profile: ' + data.profile].filter(Boolean).join(' · ');
+    }
+    if (kind === 'screen') {
+      $('sOrigin').textContent = data.origin;
+      $('sAccess').textContent = data.access === 'granted' ? '' : 'Corbro needs Screen Recording access in System Settings > Privacy & Security. Allow it, then restart Corbro.';
+      $('sSettings').style.display = data.access === 'granted' ? 'none' : '';
+      const box = $('sources'); box.replaceChildren();
+      for (const s of data.sources) {
+        const b = document.createElement('button'); b.type = 'button';
+        const img = document.createElement('img'); img.src = s.thumb; img.alt = '';
+        const n = el('span', '', s.screen ? s.name + ' (screen)' : s.name);
+        b.append(img, n); b.onclick = () => corbro.answerPrompt(s.id); box.append(b);
+      }
+    }
+    if (kind === 'confirm') { pendingRemove = data.id; $('confirmText').textContent = 'Remove "' + data.name + '"? The space is removed, but its profile and logins are kept. Delete the profile in Settings to erase them.'; }
+  }
+  corbro.onModalShow(({ kind, data }) => show(kind, data));
+  $('backdrop').addEventListener('mousedown', (e) => { if (e.target === $('backdrop')) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+  $('cancel').onclick = close; $('no').onclick = close; $('done').onclick = close; $('quit').onclick = corbro.quit; $('testNotif').onclick = corbro.testNotification;
+  for (const b of document.querySelectorAll('[data-close]')) b.onclick = close;
+  $('ecancel').onclick = close;
+  $('pAllow').onclick = () => corbro.answerPrompt('allow'); $('pDeny').onclick = () => corbro.answerPrompt('deny'); $('sCancel').onclick = close; $('sSettings').onclick = corbro.openScreenSettings;
+  $('chooseFile').onclick = async () => {
+    const r = await corbro.pickIcon();
+    if (!r) return;
+    if (r.error) { $('iconMsg').textContent = r.error; return; }
+    iconValue = r.dataUrl; $('iconUrl').value = ''; $('iconUrl').placeholder = 'Custom file selected';
+    $('iconMsg').textContent = ''; setPreview(iconValue, $('ename').value);
+  };
+  $('iconUrl').oninput = () => {
+    const v = $('iconUrl').value.trim();
+    iconValue = /^https:\/\//i.test(v) ? v : '';
+    $('iconMsg').textContent = v && !iconValue ? 'Only https:// URLs are supported' : '';
+    setPreview(iconValue || autoIcon, $('ename').value);
+  };
+  $('resetIcon').onclick = () => { iconValue = ''; $('iconUrl').value = ''; $('iconUrl').placeholder = 'Image URL (https://...)'; $('iconMsg').textContent = ''; setPreview(autoIcon, $('ename').value); };
+  $('edit').onsubmit = (e) => { e.preventDefault(); corbro.saveSpace({ id: editId, name: $('ename').value, customIcon: iconValue, adblock: $('eab').checked, ...profilePayload($('epSel'), $('epNew')) }); close(); };
+  $('yes').onclick = () => { corbro.remove(pendingRemove); close(); };
+  $('form').onsubmit = (e) => { e.preventDefault(); corbro.add({ name: $('name').value, url: $('url').value, adblock: $('ab').checked, ...profilePayload($('pSel'), $('pNew')) }); close(); };
+
+  for (const [v, label] of [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']]) {
+    const b = el('button', '', label); b.dataset.v = v; b.onclick = () => corbro.setAppearance(v); $('themes').append(b);
+  }
+  for (const [c, label] of CORNERS) {
+    const b = el('button', '', label); b.dataset.c = c; b.onclick = () => corbro.setCorner(c); $('corners').append(b);
+  }
+  $('sb').oninput = () => { $('sbv').textContent = $('sb').value + ' px'; corbro.setSidebar($('sb').value); };
+  $('login').onchange = () => corbro.setOpenAtLogin($('login').checked);
+  $('tray').onchange = () => corbro.setShowTray($('tray').checked);
+
+  function renderProfiles() {
+    const list = $('profileList'); list.replaceChildren();
+    if (!S.profiles.length) { const p = el('p', '', 'No profiles yet. One is created with your first space.'); list.append(p); return; }
+    for (const p of S.profiles) {
+      const count = S.services.filter((x) => x.profileId === p.id).length;
+      const row = el('div', 'prow');
+      const dot = document.createElement('input'); dot.type = 'color'; dot.value = p.color; dot.className = 'swatch'; dot.title = 'Change color';
+      dot.onchange = () => corbro.setProfileColor(p.id, dot.value);
+      const input = document.createElement('input'); input.value = p.name; input.maxLength = 40;
+      input.onchange = () => { if (input.value.trim()) corbro.renameProfile(p.id, input.value); else input.value = p.name; };
+      const small = el('small', '', count + (count === 1 ? ' space' : ' spaces'));
+      const del = el('button', '', 'Delete');
+      del.disabled = count > 0; del.title = count ? 'Move or remove its spaces first' : 'Erase this profile and its logins';
+      del.onclick = async () => { const r = await corbro.deleteProfile(p.id); $('profileMsg').textContent = r.error || ''; };
+      row.append(dot, input, small, del); list.append(row);
+    }
+  }
+
+  const PERM_NAME = { notifications: 'Notifications', camera: 'Camera', microphone: 'Microphone', geolocation: 'Location', 'clipboard-read': 'Clipboard', midi: 'MIDI', midiSysex: 'MIDI', 'idle-detection': 'Idle detection' };
+  function renderPerms() {
+    const list = $('permList'); list.replaceChildren();
+    if (!S.permissions?.length) { list.append(el('p', '', 'None yet. Sites ask before using notifications, camera, microphone or location.')); return; }
+    for (const p of S.permissions) {
+      const row = el('div', 'perm');
+      const what = el('span', 'what'); what.title = p.origin + ' (' + p.profile + ')';
+      const b = document.createElement('b'); b.textContent = p.origin.replace(/^https?:[/][/]/, '');
+      what.append(b, document.createTextNode(' · ' + (PERM_NAME[p.key] || p.key) + ' · ' + p.profile));
+      const val = el('span', 'val ' + p.value, p.value === 'allow' ? 'Allowed' : 'Blocked');
+      const reset = el('button', '', 'Reset'); reset.onclick = () => corbro.resetPermission(p.profileId, p.origin, p.key);
+      row.append(what, val, reset); list.append(row);
+    }
+  }
+
+  function render(s) {
+    S = s; renderProfiles(); renderPerms();
+    if (document.activeElement !== $('sb')) $('sb').value = s.sidebarWidth;
+    $('sbv').textContent = s.sidebarWidth + ' px';
+    $('tray').checked = s.showTray;
+    $('login').checked = s.openAtLogin; $('login').disabled = !s.loginSupported;
+    $('loginRow').title = s.loginSupported ? '' : 'Available in Corbro.app (npm run app), not in npm start';
+    for (const b of document.querySelectorAll('#themes button')) b.classList.toggle('on', b.dataset.v === s.appearance);
+    for (const b of document.querySelectorAll('#corners button')) b.classList.toggle('on', b.dataset.c === s.corner);
+  }
+  corbro.onState(render);
+  corbro.state().then(render);
+</script></body></html>

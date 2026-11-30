@@ -1,0 +1,27 @@
+{
+  "name": "corbro",
+  "version": "0.1.0",
+  "description": "Corner bro: a hot-corner browser panel for web apps on macOS",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:app": "bash scripts/build-app.sh",
+    "app": "bash scripts/build-app.sh && open -n dist/Corbro.app",
+    "package": "bash scripts/build-app.sh && bash scripts/make-dmg.sh"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "github:castlabs/electron-releases#v45.2.1+wvcus"
+  },
+  "productName": "Corbro",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dimashpt/corbro.git"
+  },
+  "author": "dimashpt",
+  "homepage": "https://github.com/dimashpt/corbro",
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "tldts-experimental": "^7.6.3"
+  }
+}

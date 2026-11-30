@@ -1,0 +1,125 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; img-src https: data:; script-src 'self' 'unsafe-inline'">
+<style>
+  :root { color-scheme: light dark; --bg: #14151a; --bg2: #1b1c22; --bg3: #2a2b33; --bg4: #363845; --fg: #e6e6ea; --muted: #8d8e99; --accent: #4f6bff; --sb: 44px; }
+  @media (prefers-color-scheme: light) { :root { --bg: #f6f6f8; --bg2: #ececf0; --bg3: #dcdce2; --bg4: #cfcfd8; --fg: #1c1d22; --muted: #6b6c78; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; background: var(--bg); color: var(--fg); font: 13px -apple-system, system-ui, sans-serif; user-select: none; }
+  body.side-right #bar { left: auto; right: 0; }
+  #bar { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sb); display: flex; flex-direction: column; gap: 2px; padding: 8px 0; background: var(--bg2); box-shadow: inset -1px 0 var(--bg3); }
+  body.side-right #bar { box-shadow: inset 1px 0 var(--bg3); }
+  .btn { position: relative; width: 100%; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--muted); font: 600 10px -apple-system, system-ui, sans-serif; cursor: pointer; }
+  .btn:hover { background: var(--bg3); color: var(--fg); }
+  .btn.active { color: var(--fg); }
+  .btn.active::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 2px; background: var(--accent); }
+  body.side-right .btn.active::after { right: auto; left: 0; }
+  .btn.unread::before { content: ''; position: absolute; top: 5px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: #e5484d; }
+  .btn[data-drop=before] { box-shadow: inset 0 2px 0 var(--accent, #4f6bff); }
+  .btn[data-drop=after] { box-shadow: inset 0 -2px 0 var(--accent, #4f6bff); }
+  .btn .pdot { position: absolute; bottom: 5px; right: 8px; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--bg2); }
+  .btn img, .btn svg { display: block; }
+  .btn img { width: 16px; height: 16px; border-radius: 3px; object-fit: contain; }
+  .btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .spacer { flex: 1; }
+  .btn.pin.on { color: var(--accent); } .btn.pin.on svg { fill: currentColor; }
+  #tabs { position: fixed; top: 0; left: var(--sb); right: 0; height: 30px; display: none; align-items: stretch; background: var(--bg2); box-shadow: inset 0 -1px var(--bg3); overflow: hidden; }
+  body.side-right #tabs { left: 0; right: var(--sb); }
+  #tabs.on { display: flex; }
+  .tab { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 180px; flex: 0 1 180px; padding: 0 8px 0 10px; border: 0; border-right: 1px solid var(--bg3); background: transparent; color: var(--muted); font: 12px -apple-system, system-ui, sans-serif; cursor: pointer; text-align: left; }
+  .tab:hover { background: var(--bg3); color: var(--fg); }
+  .tab.active { background: var(--bg); color: var(--fg); }
+  .tab img { width: 14px; height: 14px; flex: none; border-radius: 3px; }
+  .tab .t { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .tab .x, .newtab { display: grid; place-items: center; flex: none; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: inherit; cursor: pointer; }
+  .tab .x { opacity: 0; } .tab:hover .x, .tab.active .x { opacity: .7; } .tab .x:hover, .newtab:hover { opacity: 1; background: var(--bg4); }
+  .tab .x svg, .newtab svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .newtab { align-self: center; margin: 0 6px; color: var(--muted); width: 22px; height: 22px; }
+  #empty { position: fixed; inset: 0 0 0 var(--sb); display: none; align-items: center; justify-content: center; text-align: center; color: var(--muted); }
+  body.side-right #empty { inset: 0 var(--sb) 0 0; }
+  #empty.on { display: flex; } #empty h2 { color: var(--fg); margin: 0 0 6px; } #empty p { max-width: 300px; margin: 0 auto 16px; }
+  #presets { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  #presets button { padding: 8px 12px; border: 0; border-radius: 8px; background: var(--bg3); color: var(--fg); cursor: pointer; font: inherit; }
+  #presets button:hover { background: var(--bg4); }
+</style></head>
+<body>
+<div id="bar"></div>
+<div id="tabs"></div>
+<div id="empty"><div><h2>No spaces yet</h2><p>A space is a named web app with its own profile. Create two spaces from the same site to use two accounts.</p><div id="presets"></div></div></div>
+<script>
+  const ICONS = {
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    pin: '<path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/>',
+  };
+  const icon = (n) => { const w = document.createElement('span'); w.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>'; return w.firstChild; };
+  const bar = document.getElementById('bar');
+  const el = (t, c, txt) => Object.assign(document.createElement(t), { className: c, textContent: txt });
+
+  const initials = (n) => { const w = n.trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2)).toUpperCase(); };
+  const openForm = (name = '', url = '') => corbro.openModal('form', { name, url });
+  const customBtn = el('button', '', 'Add a space'); customBtn.onclick = () => openForm();
+  document.getElementById('presets').append(customBtn);
+
+  const openSettings = () => corbro.openModal('settings');
+  corbro.onOpenSettings(openSettings);
+
+  function render(s) {
+    document.documentElement.style.setProperty('--sb', s.sidebarWidth + 'px');
+    document.body.classList.toggle('side-right', s.corner.endsWith('left'));
+    document.getElementById('empty').classList.toggle('on', s.services.length === 0);
+    const strip = document.getElementById('tabs');
+    strip.classList.toggle('on', s.tabs.length > 1);
+    strip.replaceChildren();
+    for (const t of s.tabs) {
+      const b = el('div', 'tab' + (t.active ? ' active' : '')); b.title = t.title || '';
+      if (t.icon) { const img = el('img', ''); img.src = t.icon; img.onerror = () => img.remove(); b.append(img); }
+      b.append(el('span', 't', t.title || 'New tab'));
+      if (!t.home) { const x = el('button', 'x'); x.append(icon('close')); x.title = 'Close tab'; x.onmousedown = (e) => { e.stopPropagation(); e.preventDefault(); corbro.closeTab(t.id); }; b.append(x); }
+      b.onmousedown = (e) => { if (e.button === 1 && !t.home) { e.preventDefault(); corbro.closeTab(t.id); } else if (e.button === 0) corbro.selectTab(t.id); };
+      strip.append(b);
+    }
+    if (s.tabs.length > 1) { const n = el('button', 'newtab'); n.append(icon('plus')); n.title = 'New tab'; n.onclick = corbro.newTab; strip.append(n); }
+    bar.replaceChildren();
+    for (const svc of s.services) {
+      const b = el('button', 'btn' + (svc.id === s.active ? ' active' : ''), svc.icon ? '' : initials(svc.name));
+      if (svc.icon) {
+        const img = el('img', ''); img.src = svc.icon; img.alt = initials(svc.name);
+        img.onerror = () => { img.remove(); b.textContent = initials(svc.name); };
+        b.append(img);
+      }
+      const prof = s.profiles.find((p) => p.id === svc.profileId);
+      if (prof) { const dot = el('i', 'pdot'); dot.style.background = prof.color; b.append(dot); }
+      if (s.unread.includes(svc.id)) b.classList.add('unread');
+      b.title = svc.name + (prof ? ' (' + prof.name + ')' : '') + '\n(double-click: reload, right-click: more)';
+      b.onclick = () => corbro.select(svc.id);
+      b.ondblclick = () => corbro.reload(svc.id);
+      b.oncontextmenu = (e) => { e.preventDefault(); corbro.spaceMenu(svc.id); };
+      b.draggable = true;
+      b.ondragstart = (e) => { dragId = svc.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', svc.id); };
+      b.ondragover = (e) => { if (!dragId) return; e.preventDefault(); const r = b.getBoundingClientRect(); b.dataset.drop = e.clientY < r.top + r.height / 2 ? 'before' : 'after'; };
+      b.ondragleave = () => { delete b.dataset.drop; };
+      b.ondrop = (e) => {
+        e.preventDefault();
+        const ids = s.services.map((x) => x.id).filter((i) => i !== dragId);
+        let at = ids.indexOf(svc.id) + (b.dataset.drop === 'after' ? 1 : 0);
+        ids.splice(at, 0, dragId);
+        dragId = null;
+        corbro.reorderSpaces(ids);
+      };
+      b.ondragend = () => { dragId = null; bar.querySelectorAll('[data-drop]').forEach((n) => delete n.dataset.drop); };
+      bar.append(b);
+    }
+    const add = el('button', 'btn'); add.append(icon('plus')); add.title = 'New space';
+    add.onclick = () => openForm();
+    bar.append(el('div', 'spacer'));
+    const gear = el('button', 'btn'); gear.append(icon('settings')); gear.title = 'Settings'; gear.onclick = openSettings;
+    const pin = el('button', 'btn pin' + (s.pinned ? ' on' : '')); pin.append(icon('pin')); pin.title = 'Keep open';
+    pin.onclick = corbro.pin;
+    bar.append(add, pin, gear);
+  }
+  let dragId = null;
+  corbro.onState(render);
+  corbro.state().then(render);
+</script></body></html>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Corbro corner panel">
+  <title>Corbro corner panel</title>
+  <path fill-rule="evenodd" d="M88 36H168A52 52 0 0 1 220 88V168A52 52 0 0 1 168 220H88A52 52 0 0 1 36 168V88A52 52 0 0 1 88 36ZM88 56A32 32 0 0 0 56 88V168A32 32 0 0 0 88 200H168A32 32 0 0 0 200 168V88A32 32 0 0 0 168 56Z"/>
+  <path d="M136 112H220V168A52 52 0 0 1 168 220H112V136A24 24 0 0 1 136 112Z"/>
+</svg>

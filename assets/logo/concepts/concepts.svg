@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="840" viewBox="0 0 1600 840"><defs><filter id="grey"><feColorMatrix type="saturate" values="0"/></filter></defs><rect width="1600" height="840" fill="#f7f7f4"/><text x="60" y="78" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="40" font-weight="700" fill="#161616">Corbro - logo concepts</text><text x="60" y="116" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" fill="#6b6b6b">Concepts for review — pick a direction (or tell me what you like in each).</text><rect x="60" y="150" width="474.667" height="630" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corbro corner panel" viewBox="0 0 256 256" x="90" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title>Corbro corner panel</title>
+  <path fill-rule="evenodd" d="M88 36H168A52 52 0 0 1 220 88V168A52 52 0 0 1 168 220H88A52 52 0 0 1 36 168V88A52 52 0 0 1 88 36ZM88 56A32 32 0 0 0 56 88V168A32 32 0 0 0 88 200H168A32 32 0 0 0 200 168V88A32 32 0 0 0 168 56Z"/>
+  <path d="M136 112H220V168A52 52 0 0 1 168 220H112V136A24 24 0 0 1 136 112Z"/>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corbro corner panel" viewBox="0 0 256 256" x="90" y="516" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title>Corbro corner panel</title>
+  <path fill-rule="evenodd" d="M88 36H168A52 52 0 0 1 220 88V168A52 52 0 0 1 168 220H88A52 52 0 0 1 36 168V88A52 52 0 0 1 88 36ZM88 56A32 32 0 0 0 56 88V168A32 32 0 0 0 88 200H168A32 32 0 0 0 200 168V88A32 32 0 0 0 168 56Z"/>
+  <path d="M136 112H220V168A52 52 0 0 1 168 220H112V136A24 24 0 0 1 136 112Z"/>
+</svg>
+</g><text x="122" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corbro corner panel" viewBox="0 0 256 256" x="180" y="548" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title>Corbro corner panel</title>
+  <path fill-rule="evenodd" d="M88 36H168A52 52 0 0 1 220 88V168A52 52 0 0 1 168 220H88A52 52 0 0 1 36 168V88A52 52 0 0 1 88 36ZM88 56A32 32 0 0 0 56 88V168A32 32 0 0 0 88 200H168A32 32 0 0 0 200 168V88A32 32 0 0 0 168 56Z"/>
+  <path d="M136 112H220V168A52 52 0 0 1 168 220H112V136A24 24 0 0 1 136 112Z"/>
+</svg>
+</g><text x="196" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corbro corner panel" viewBox="0 0 256 256" x="238" y="564" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title>Corbro corner panel</title>
+  <path fill-rule="evenodd" d="M88 36H168A52 52 0 0 1 220 88V168A52 52 0 0 1 168 220H88A52 52 0 0 1 36 168V88A52 52 0 0 1 88 36ZM88 56A32 32 0 0 0 56 88V168A32 32 0 0 0 88 200H168A32 32 0 0 0 200 168V88A32 32 0 0 0 168 56Z"/>
+  <path d="M136 112H220V168A52 52 0 0 1 168 220H112V136A24 24 0 0 1 136 112Z"/>
+</svg>
+</g><text x="246" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="90.0" y="636" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">A · Corner Panel</text><text x="90.0" y="670" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">A window whose bottom-right corner is</text><text x="90.0" y="696" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">filled in: the panel that waits in your</text><text x="90.0" y="722" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">screen corner.</text><rect x="562.667" y="150" width="474.667" height="630" rx="18" fill="#fff" stroke="#e4e4e0" stroke-width="1"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corbro monogram C" viewBox="0 0 256 256" x="592.667" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title>Corbro monogram C</title>
+  <path d="M132.6 215.9A88 88 0 1 1 215.9 132.6" fill="none" stroke="#000" stroke-width="36" stroke-linecap="round"/>
+  <rect x="166" y="166" width="54" height="54" rx="14"/>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corbro monogram C" viewBox="0 0 256 256" x="592.667" y="516" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title>Corbro monogram C</title>
+  <path d="M132.6 215.9A88 88 0 1 1 215.9 132.6" fill="none" stroke="#000" stroke-width="36" stroke-linecap="round"/>
+  <rect x="166" y="166" width="54" height="54" rx="14"/>
+</svg>
+</g><text x="624.667" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corbro monogram C" viewBox="0 0 256 256" x="682.667" y="548" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title>Corbro monogram C</title>
+  <path d="M132.6 215.9A88 88 0 1 1 215.9 132.6" fill="none" stroke="#000" stroke-width="36" stroke-linecap="round"/>
+  <rect x="166" y="166" width="54" height="54" rx="14"/>
+</svg>
+</g><text x="698.667" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corbro monogram C" viewBox="0 0 256 256" x="740.667" y="564" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title>Corbro monogram C</title>
+  <path d="M132.6 215.9A88 88 0 1 1 215.9 132.6" fill="none" stroke="#000" stroke-width="36" stroke-linecap="round"/>
+  <rect x="166" y="166" width="54" height="54" rx="14"/>
+</svg>
+</g><text x="748.667" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="592.6666666666667" y="636" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">B · Open C</text><text x="592.6666666666667" y="670" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">A C that opens toward the bottom-right</text><text x="592.6666666666667" y="696" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">corner, where a small panel sits.</text><rect x="1065.33" y="150" width="474.667" height="630" rx="18" fill="#fff" stroke="#161616" stroke-width="2"/><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corbro sliding corner" viewBox="0 0 256 256" x="1095.33" y="190" width="414.667" height="300" preserveAspectRatio="xMidYMid meet">
+  <title>Corbro sliding corner</title>
+  <path d="M75 35H171A40 40 0 0 1 211 75V79L79 211H75A40 40 0 0 1 35 171V75A40 40 0 0 1 75 35Z"/>
+  <path d="M221 105V181A40 40 0 0 1 181 221H105Z"/>
+</svg>
+</g><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corbro sliding corner" viewBox="0 0 256 256" x="1095.33" y="516" width="64" height="64" preserveAspectRatio="xMidYMid meet">
+  <title>Corbro sliding corner</title>
+  <path d="M75 35H171A40 40 0 0 1 211 75V79L79 211H75A40 40 0 0 1 35 171V75A40 40 0 0 1 75 35Z"/>
+  <path d="M221 105V181A40 40 0 0 1 181 221H105Z"/>
+</svg>
+</g><text x="1127.33" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">64px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corbro sliding corner" viewBox="0 0 256 256" x="1185.33" y="548" width="32" height="32" preserveAspectRatio="xMidYMid meet">
+  <title>Corbro sliding corner</title>
+  <path d="M75 35H171A40 40 0 0 1 211 75V79L79 211H75A40 40 0 0 1 35 171V75A40 40 0 0 1 75 35Z"/>
+  <path d="M221 105V181A40 40 0 0 1 181 221H105Z"/>
+</svg>
+</g><text x="1201.33" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">32px</text><g filter="url(#grey)"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corbro sliding corner" viewBox="0 0 256 256" x="1243.33" y="564" width="16" height="16" preserveAspectRatio="xMidYMid meet">
+  <title>Corbro sliding corner</title>
+  <path d="M75 35H171A40 40 0 0 1 211 75V79L79 211H75A40 40 0 0 1 35 171V75A40 40 0 0 1 75 35Z"/>
+  <path d="M221 105V181A40 40 0 0 1 181 221H105Z"/>
+</svg>
+</g><text x="1251.33" y="600" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8a8a8a" text-anchor="middle">16px</text><text x="1095.3333333333335" y="636" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" fill="#161616">C · Sliding Corner</text><text x="1095.3333333333335" y="664" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#161616" letter-spacing="1.5">RECOMMENDED</text><text x="1095.3333333333335" y="698" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">A square cut on the diagonal, its corner</text><text x="1095.3333333333335" y="724" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">slid outward: the panel slipping out of the</text><text x="1095.3333333333335" y="750" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19" fill="#555">corner.</text></svg>
