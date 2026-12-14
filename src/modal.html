@@ -71,6 +71,9 @@
     <div id="permList"></div>
     <h3>Open from corner</h3>
     <div id="corners"></div>
+    <h3>Keyboard shortcut</h3>
+    <div class="row"><input id="shortcut" placeholder="Disabled (click to record)" readonly style="flex:1;min-width:0;cursor:pointer"><button type="button" id="clearShortcut">Disable</button></div>
+    <p id="shortcutMsg"></p>
     <button id="testNotif">Send test notification</button>
     <div class="row"><button id="quit">Quit Corbro</button><button id="done" class="primary">Done</button></div>
   </div>
@@ -217,6 +220,25 @@
   $('login').onchange = () => corbro.setOpenAtLogin($('login').checked);
   $('tray').onchange = () => corbro.setShowTray($('tray').checked);
 
+  const CODE_KEY = { Space: 'Space', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Tab: 'Tab', Enter: 'Return', Backspace: 'Backspace', Delete: 'Delete' };
+  const formatShortcut = (s) => s ? s.replace(/CommandOrControl|Command/g, '⌘').replace(/Control/g, '⌃').replace(/Alt/g, '⌥').replace(/Shift/g, '⇧').replace(/\+/g, ' ') : '';
+  $('shortcut').onfocus = () => { $('shortcut').placeholder = 'Press shortcut...'; $('shortcutMsg').textContent = ''; };
+  $('shortcut').onblur = () => { $('shortcut').placeholder = 'Disabled (click to record)'; $('shortcut').value = formatShortcut(S?.shortcut); };
+  $('shortcut').onkeydown = async (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (e.key === 'Escape') { $('shortcut').blur(); return; }
+    if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    if (!e.metaKey && !e.ctrlKey && !e.altKey) { $('shortcutMsg').textContent = 'Include ⌘, ⌥, or ⌃ with a key.'; return; }
+    let k = CODE_KEY[e.code] || (e.code.startsWith('Key') ? e.code.slice(3) : e.code.startsWith('Digit') ? e.code.slice(5) : /^F\d+$/.test(e.code) ? e.code : '');
+    if (!k) return;
+    const mods = [e.ctrlKey && 'Control', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Command'].filter(Boolean);
+    const accel = [...mods, k].join('+');
+    const r = await corbro.setShortcut(accel);
+    if (r?.error) { $('shortcutMsg').textContent = r.error; return; }
+    $('shortcutMsg').textContent = ''; $('shortcut').blur();
+  };
+  $('clearShortcut').onclick = async () => { await corbro.setShortcut(''); $('shortcutMsg').textContent = ''; };
+
   function renderProfiles() {
     const list = $('profileList'); list.replaceChildren();
     if (!S.profiles.length) { const p = el('p', '', 'No profiles yet. One is created with your first space.'); list.append(p); return; }
@@ -255,6 +277,8 @@
     if (document.activeElement !== $('sb')) $('sb').value = s.sidebarWidth;
     $('sbv').textContent = s.sidebarWidth + ' px';
     $('tray').checked = s.showTray;
+    if (document.activeElement !== $('shortcut')) $('shortcut').value = formatShortcut(s.shortcut);
+    $('clearShortcut').disabled = !s.shortcut;
     $('login').checked = s.openAtLogin; $('login').disabled = !s.loginSupported;
     $('loginRow').title = s.loginSupported ? '' : 'Available in Corbro.app (npm run app), not in npm start';
     for (const b of document.querySelectorAll('#themes button')) b.classList.toggle('on', b.dataset.v === s.appearance);

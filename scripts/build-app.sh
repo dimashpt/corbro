@@ -19,12 +19,17 @@ set_key CFBundleExecutable Corbro
 set_key CFBundleIdentifier "$BUNDLE_ID"
 set_key CFBundleName Corbro
 set_key CFBundleDisplayName Corbro
+/usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :LSUIElement true" "$PLIST"
+
+# Native addon
+bash scripts/build-native.sh
 
 # App code
 APP="$OUT/Contents/Resources/app"
-mkdir -p "$APP"
+mkdir -p "$APP" "$APP/native"
 cp package.json "$APP/"
 cp -R src assets "$APP/"
+cp native/macos_notify.node "$APP/native/"
 cp package-lock.json "$APP/"
 (cd "$APP" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund >/dev/null)
 

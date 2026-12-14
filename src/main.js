@@ -25,7 +25,7 @@ const DEFAULT_CONFIG = {
   appearance: 'system', // system | light | dark
   sidebarWidth: 44,
   showTray: true,
-  shortcut: 'Alt+Space',
+  shortcut: '',
   profiles: [],   // { id, name, color }: owns the browser session (cookies, logins) shared by its spaces
   services: [],   // spaces: { id, name, url, profileId }
   active: null,
@@ -84,6 +84,7 @@ function loadConfig() {
   if (!config.permissions || typeof config.permissions !== 'object') config.permissions = {};
   config.services = (config.services ?? []).filter((s) => config.profiles.some((p) => p.id === s.profileId));
   if (!config.services.some((s) => s.id === config.active)) config.active = config.services[0]?.id ?? null;
+  if (typeof config.shortcut !== 'string') config.shortcut = '';
 }
 const saveConfig = () => fs.writeFileSync(configPath(), JSON.stringify(config, null, 2));
 
@@ -203,7 +204,25 @@ function stepTab(delta) {
 
 function createView(svc) {
   spaces.set(svc.id, { tabs: [], active: null });
-  createTab(svc, svc.url, true);
+  if (!svc.hibernated) createTab(svc, svc.url, true); // a hibernated space has no live pages
+}
+
+// Closing every page of a space frees its renderer processes; the space stays in the sidebar.
+function hibernate(id) {
+  const svc = spaceOf(id);
+  if (!svc || svc.hibernated) return;
+  destroyView(id);
+  spaces.set(id, { tabs: [], active: null });
+  svc.hibernated = true;
+  if (config.active === id) config.active = config.services.find((x) => !x.hibernated)?.id ?? id;
+  saveConfig(); layoutViews(); push();
+}
+function wake(id) {
+  const svc = spaceOf(id);
+  if (!svc?.hibernated) return;
+  delete svc.hibernated;
+  saveConfig();
+  createView(svc);
 }
 
 function destroyView(id) {
@@ -221,7 +240,7 @@ function destroyView(id) {
 function state() {
   const sp = spaces.get(config.active);
   const tabs = (sp?.tabs ?? []).map((t) => ({ id: t.id, title: t.title, icon: t.icon, home: t.home, active: t.id === sp.active }));
-  return { tabs, profiles: config.profiles, unread: [...unread], services: config.services.map((s) => ({ ...s, icon: s.customIcon || s.icon })), active: config.active, pinned, corner: config.corner, appearance: config.appearance, sidebarWidth: config.sidebarWidth, showTray: config.showTray,
+  return { tabs, profiles: config.profiles, unread: [...unread], services: config.services.map((s) => ({ ...s, icon: s.customIcon || s.icon })), active: config.active, pinned, corner: config.corner, appearance: config.appearance, sidebarWidth: config.sidebarWidth, showTray: config.showTray, shortcut: config.shortcut,
     permissions: Object.entries(config.permissions).flatMap(([pid, byOrigin]) => { const p = config.profiles.find((x) => x.id === pid); return p ? Object.entries(byOrigin).flatMap(([origin, rec]) => Object.entries(rec).map(([key, value]) => ({ profileId: pid, profile: p.name, origin, key, value }))) : []; }),
     openAtLogin: app.getLoginItemSettings().openAtLogin, loginSupported: app.isPackaged };
 }
@@ -624,14 +643,109 @@ ipcMain.on('sidebar', (_e, w) => {
   saveConfig(); layoutViews(); push();
 });
 ipcMain.on('show-tray', (_e, on) => { config.showTray = !!on; saveConfig(); updateTray(); push(); });
-function notify(title, body, spaceId, onClick) {
+ipcMain.handle('shortcut', (_e, next) => {
+  const accel = String(next ?? '').trim();
+  globalShortcut.unregisterAll();
+  if (!accel) {
+    config.shortcut = ''; saveConfig(); push();
+    return { ok: true };
+  }
+  let registered = false;
+  try { registered = globalShortcut.register(accel, toggle); } catch {}
+  if (!registered) {
+    if (config.shortcut) { try { globalShortcut.register(config.shortcut, toggle); } catch {} }
+    return { error: 'Could not register shortcut (invalid or already in use)' };
+  }
+  config.shortcut = accel; saveConfig(); push();
+  return { ok: true };
+});
+let macosNotify = null;
+let macosNotifyReady = false;
+if (process.platform === 'darwin') {
+  try { macosNotify = require(path.join(__dirname, '..', 'native', 'macos_notify.node')); } catch {}
+}
+const notifCallbacks = new Map();
+const iconCache = new Map(); // spaceId -> { url, buf }
+let notifSeq = 0;
+
+function ensureMacosNotify() {
+  if (!macosNotify) return false;
+  if (!macosNotifyReady) {
+    macosNotifyReady = macosNotify.init((notifId) => {
+      const fn = notifCallbacks.get(notifId);
+      if (fn) { notifCallbacks.delete(notifId); fn(); }
+    });
+  }
+  return macosNotifyReady;
+}
+
+function toPngBuffer(raw) {
+  if (!raw || !raw.length) return null;
+  const img = nativeImage.createFromBuffer(raw);
+  return img.isEmpty() ? raw : img.resize({ width: 128, height: 128 }).toPNG();
+}
+
+async function spaceIconBuffer(svc) {
+  const url = svc?.customIcon || svc?.icon || '';
+  if (!url) return null;
+  const cached = iconCache.get(svc.id);
+  if (cached && cached.url === url) return cached.buf;
+
+  let buf = null;
+  try {
+    if (url.startsWith('data:')) {
+      const img = nativeImage.createFromDataURL(url);
+      if (!img.isEmpty()) {
+        buf = img.resize({ width: 128, height: 128 }).toPNG();
+      } else {
+        const comma = url.indexOf(',');
+        if (comma !== -1 && url.slice(0, comma).includes(';base64')) {
+          buf = Buffer.from(url.slice(comma + 1), 'base64');
+        }
+      }
+    } else if (/^https?:\/\//i.test(url)) {
+      const ses = session.fromPartition(partitionOf(svc.profileId));
+      const res = await ses.fetch(url, { signal: AbortSignal.timeout(3000) });
+      if (res.ok) {
+        buf = toPngBuffer(Buffer.from(await res.arrayBuffer()));
+      }
+    }
+  } catch {}
+
+  if (buf) iconCache.set(svc.id, { url, buf });
+  return buf;
+}
+
+function activateSpaceFromNotif(spaceId, onClick) {
+  if (spaceId) { config.active = spaceId; unread.delete(spaceId); saveConfig(); }
+  show(); layoutViews(); push();
+  onClick?.();
+}
+
+async function notify(title, body, spaceId, onClick, { senderName, subtitle } = {}) {
+  if (spaceId && ensureMacosNotify()) {
+    const svc = config.services.find((s) => s.id === spaceId);
+    const iconData = await spaceIconBuffer(svc);
+    const notifId = `corbro-msg-${++notifSeq}`;
+    notifCallbacks.set(notifId, () => activateSpaceFromNotif(spaceId, onClick));
+    if (notifCallbacks.size > 100) {
+      notifCallbacks.delete(notifCallbacks.keys().next().value);
+    }
+    const ok = macosNotify.send({
+      id: notifId,
+      senderName: senderName || svc?.name || title,
+      subtitle: subtitle ?? '',
+      body,
+      conversationId: spaceId,
+      silent: true,
+      iconData,
+    });
+    if (ok) return;
+    notifCallbacks.delete(notifId);
+  }
   if (!Notification.isSupported()) return;
   const n = new Notification({ title, body });
-  n.on('click', () => {
-    if (spaceId) { config.active = spaceId; unread.delete(spaceId); saveConfig(); }
-    show(); layoutViews(); push();
-    onClick?.();
-  });
+  n.on('click', () => activateSpaceFromNotif(spaceId, onClick));
   n.show();
 }
 ipcMain.on('notify', (e, p = {}) => {
@@ -639,8 +753,12 @@ ipcMain.on('notify', (e, p = {}) => {
   const svc = config.services.find((s) => s.id === id);
   if (!svc) return;
   if (notifState(e.sender, e.senderFrame?.url || e.sender.getURL()).state !== 'granted') return;
-  notify(`${svc.name}: ${String(p.title ?? '').slice(0, 200)}`, String(p.body ?? '').slice(0, 500), id,
-    () => p.id && e.sender.send('notify-click', p.id));
+  const rawTitle = String(p.title ?? '').slice(0, 200);
+  const rawBody = String(p.body ?? '').slice(0, 500);
+  const fullTitle = rawTitle ? `${svc.name}: ${rawTitle}` : svc.name;
+  notify(fullTitle, rawBody, id,
+    () => p.id && e.sender.send('notify-click', p.id),
+    { senderName: svc.name, subtitle: rawTitle });
   if (!(shown && config.active === id)) { unread.add(id); push(); }
 });
 ipcMain.on('test-notification', () => notify('Corbro', 'Notifications are working.', null));
@@ -657,7 +775,7 @@ ipcMain.on('corner', (_e, corner) => {
   if (shown && !anim) { shownDisplay = display(); rest = panelBounds(shownDisplay); win.setBounds(rest); progress = 1; }
   layoutViews(); push();
 });
-ipcMain.on('select', (_e, id) => { config.active = id; unread.delete(id); saveConfig(); layoutViews(); push(); presentNext(); });
+ipcMain.on('select', (_e, id) => { wake(id); config.active = id; unread.delete(id); saveConfig(); layoutViews(); push(); presentNext(); });
 ipcMain.on('pin', () => { pinned = !pinned; push(); });
 ipcMain.on('modal-open', (_e, kind, data) => { if (!['settings', 'form', 'confirm', 'edit'].includes(kind)) return;
   if (kind === 'edit') {
@@ -744,7 +862,10 @@ ipcMain.on('space-menu', (_e, id) => {
   dialogOpen = true; // a native menu steals the cursor from the panel
   Menu.buildFromTemplate([
     { label: 'Edit…', click: () => openModal('edit', { id: s.id, name: s.name, customIcon: s.customIcon ?? '', icon: s.icon ?? '', profileId: s.profileId, adblock: s.adblock === true }) },
-    { label: 'Reload', click: () => activeTab(id)?.view.webContents.reload() },
+    s.hibernated
+      ? { label: 'Wake up', click: () => { wake(id); layoutViews(); push(); } }
+      : { label: 'Reload', click: () => activeTab(id)?.view.webContents.reload() },
+    ...(s.hibernated ? [] : [{ label: 'Hibernate', click: () => hibernate(id) }]),
     { type: 'separator' },
     { label: 'Remove…', click: () => openModal('confirm', { id: s.id, name: s.name }) },
   ]).popup({ window: win, callback: () => { dialogOpen = false; } });
@@ -781,7 +902,9 @@ ipcMain.on('tab-select', (_e, id) => {
 ipcMain.on('tab-new', newTab);
 ipcMain.on('tab-close', (_e, id) => closeTab(config.active, id));
 
+app.dock?.hide();
 app.whenReady().then(async () => {
+  app.dock?.hide();
   // castLabs Electron: downloads and registers the Widevine CDM (DRM playback).
   // `components` only exists on that build, so stock Electron simply skips this.
   try { await require('electron').components?.whenReady(); } catch (err) { console.error('widevine', err); }
@@ -791,7 +914,7 @@ app.whenReady().then(async () => {
   createWindow();
   updateTray();
   buildMenu();
-  globalShortcut.register(config.shortcut, toggle);
+  if (config.shortcut) { try { globalShortcut.register(config.shortcut, toggle); } catch {} }
   setInterval(poll, POLL_MS);
 });
 app.on('window-all-closed', (e) => e.preventDefault());

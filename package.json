@@ -5,6 +5,7 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
+    "build:native": "bash scripts/build-native.sh",
     "build:app": "bash scripts/build-app.sh",
     "app": "bash scripts/build-app.sh && open -n dist/Corbro.app",
     "package": "bash scripts/build-app.sh && bash scripts/make-dmg.sh"

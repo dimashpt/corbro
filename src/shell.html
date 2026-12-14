@@ -14,6 +14,7 @@
   .btn.active { color: var(--fg); }
   .btn.active::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 2px; background: var(--accent); }
   body.side-right .btn.active::after { right: auto; left: 0; }
+  .btn.asleep img, .btn.asleep { filter: grayscale(1); opacity: .5; }
   .btn.unread::before { content: ''; position: absolute; top: 5px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: #e5484d; }
   .btn[data-drop=before] { box-shadow: inset 0 2px 0 var(--accent, #4f6bff); }
   .btn[data-drop=after] { box-shadow: inset 0 -2px 0 var(--accent, #4f6bff); }
@@ -83,7 +84,7 @@
     if (s.tabs.length > 1) { const n = el('button', 'newtab'); n.append(icon('plus')); n.title = 'New tab'; n.onclick = corbro.newTab; strip.append(n); }
     bar.replaceChildren();
     for (const svc of s.services) {
-      const b = el('button', 'btn' + (svc.id === s.active ? ' active' : ''), svc.icon ? '' : initials(svc.name));
+      const b = el('button', 'btn' + (svc.id === s.active ? ' active' : '') + (svc.hibernated ? ' asleep' : ''), svc.icon ? '' : initials(svc.name));
       if (svc.icon) {
         const img = el('img', ''); img.src = svc.icon; img.alt = initials(svc.name);
         img.onerror = () => { img.remove(); b.textContent = initials(svc.name); };
@@ -92,7 +93,7 @@
       const prof = s.profiles.find((p) => p.id === svc.profileId);
       if (prof) { const dot = el('i', 'pdot'); dot.style.background = prof.color; b.append(dot); }
       if (s.unread.includes(svc.id)) b.classList.add('unread');
-      b.title = svc.name + (prof ? ' (' + prof.name + ')' : '') + '\n(double-click: reload, right-click: more)';
+      b.title = svc.name + (prof ? ' (' + prof.name + ')' : '') + (svc.hibernated ? ' (hibernating)' : '') + '\n(double-click: reload, right-click: more)';
       b.onclick = () => corbro.select(svc.id);
       b.ondblclick = () => corbro.reload(svc.id);
       b.oncontextmenu = (e) => { e.preventDefault(); corbro.spaceMenu(svc.id); };

@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('corbro', {
   setAppearance: (v) => ipcRenderer.send('appearance', v),
   setSidebar: (w) => ipcRenderer.send('sidebar', w),
   setShowTray: (on) => ipcRenderer.send('show-tray', on),
+  setShortcut: (v) => ipcRenderer.invoke('shortcut', v),
   testNotification: () => ipcRenderer.send('test-notification'),
   setOpenAtLogin: (on) => ipcRenderer.send('open-at-login', on),
   answerPrompt: (ans) => ipcRenderer.send('prompt-answer', ans),
