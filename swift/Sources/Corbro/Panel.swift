@@ -238,7 +238,8 @@ final class PanelController: NSObject, NSWindowDelegate, WKNavigationDelegate, W
             if !inCorner(p, screenAt(p)) { armed = true } else if armed { show() }
             return
         }
-        if pinned || dialogOpen || modalBusy { outsideSince = nil; return }
+        // A button held down means a drag (e.g. a file from Finder) is in flight: never hide under it.
+        if pinned || dialogOpen || modalBusy || NSEvent.pressedMouseButtons != 0 { outsideSince = nil; return }
         let inside = inCorner(p, shownScreen ?? screenAt(p))
             || rest.insetBy(dx: -Self.edgeMargin, dy: -Self.edgeMargin).contains(p)
         if inside { outsideSince = nil; return }
@@ -381,7 +382,12 @@ final class PanelController: NSObject, NSWindowDelegate, WKNavigationDelegate, W
         emptyLabel.stringValue = config.services.isEmpty ? "No spaces yet. Press + to add one." : "This space is hibernating. Click its icon to wake it."
         emptyLabel.isHidden = !config.services.isEmpty && !sleeping
         for (id, st) in states {
-            for t in st.tabs { t.webView.isHidden = !(id == config.active && t.id == st.active) }
+            for t in st.tabs {
+                let visible = id == config.active && t.id == st.active
+                t.webView.isHidden = !visible
+                // Hidden web views still win AppKit's drag-destination lookup, so the visible one goes on top.
+                if visible { web.addSubview(t.webView, positioned: .above, relativeTo: nil) }
+            }
         }
         refreshTabs()
         refreshButtons()
