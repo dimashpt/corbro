@@ -866,7 +866,7 @@ final class PanelController: NSObject, NSWindowDelegate, WKNavigationDelegate, W
         n.title = title
         if let subtitle { n.subtitle = subtitle }
         n.body = body
-        n.sound = .default
+        n.sound = nil // the web app plays its own sound
         n.userInfo = userInfo
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: n, trigger: nil))
     }
@@ -880,7 +880,7 @@ final class PanelController: NSObject, NSWindowDelegate, WKNavigationDelegate, W
     }
 
     func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        [.banner]
     }
 
     func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {

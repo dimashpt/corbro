@@ -149,7 +149,7 @@ final class SidebarView: NSView {
     required init?(coder: NSCoder) { fatalError() }
 
     override func draw(_ dirtyRect: NSRect) {
-        NSColor.underPageBackgroundColor.setFill()
+        NSColor.windowBackgroundColor.setFill()
         bounds.fill()
         NSColor.separatorColor.setFill()
         NSRect(x: isRight ? bounds.maxX - 1 : 0, y: 0, width: 1, height: bounds.height).fill()

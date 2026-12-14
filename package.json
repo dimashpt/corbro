@@ -1,6 +1,6 @@
 {
   "name": "corbro",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Corner bro: a hot-corner browser panel for web apps on macOS",
   "main": "src/main.js",
   "scripts": {
