@@ -18,6 +18,19 @@ struct Space: Codable, Equatable {
 }
 
 /// Same shape as the Electron config.json, so an existing config can be imported as-is.
+/// A block of user CSS and where it applies. Cascade order is global, then profile, then space.
+struct Snippet: Codable, Equatable {
+    var id: String
+    var name: String
+    var css: String
+    var enabled = true
+    var scope = "global" // global | profile | space
+    var target: String? // profile or space id
+    var urlFilter: String? // comma-separated host globs ("*.google.com") or URL globs
+    var lang: String? // "js" for JavaScript; nil or "css" for a stylesheet
+    var isJS: Bool { lang == "js" }
+}
+
 struct HotKey: Codable, Equatable {
     var keyCode: UInt32
     var modifiers: UInt32 // Carbon modifier mask
@@ -35,6 +48,9 @@ struct Config: Codable {
     var appearance = "system" // system | light | dark
     var showTray = true
     var showAddressBar = false
+    var snippets: [Snippet] = []
+    var stylesDisabled = false
+    var scriptsDisabled = false
     var hotkey: HotKey?
 
     init() {}
@@ -52,8 +68,15 @@ struct Config: Codable {
         showTray = try c.decodeIfPresent(Bool.self, forKey: .showTray) ?? showTray
         showAddressBar = try c.decodeIfPresent(Bool.self, forKey: .showAddressBar) ?? false
         hotkey = try c.decodeIfPresent(HotKey.self, forKey: .hotkey)
+        snippets = try c.decodeIfPresent([Snippet].self, forKey: .snippets) ?? []
+        stylesDisabled = try c.decodeIfPresent(Bool.self, forKey: .stylesDisabled) ?? false
+        scriptsDisabled = try c.decodeIfPresent(Bool.self, forKey: .scriptsDisabled) ?? false
         services.removeAll { s in !profiles.contains { $0.id == s.profileId } }
         if !services.contains(where: { $0.id == active }) { active = services.first?.id }
+        snippets.removeAll { s in
+            (s.scope == "profile" && !profiles.contains { $0.id == s.target })
+                || (s.scope == "space" && !services.contains { $0.id == s.target })
+        }
     }
 
     var isRight: Bool { corner.hasSuffix("right") }

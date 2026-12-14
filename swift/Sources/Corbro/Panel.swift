@@ -55,6 +55,7 @@ final class PanelController: NSObject, NSWindowDelegate, WKNavigationDelegate, W
     let addressBar = AddressBarView()
     let modalView = ModalView()
     lazy var settingsView = SettingsView(panel: self)
+    lazy var styleEditor = StyleEditorView(panel: self)
     let emptyLabel = NSTextField(labelWithString: "No spaces yet. Press + to add one.")
     let spacesStack = NSStackView()
     let bottomStack = NSStackView()
@@ -214,6 +215,7 @@ final class PanelController: NSObject, NSWindowDelegate, WKNavigationDelegate, W
 
     func hide() {
         guard shown, !modalBusy else { return }
+        styleEditor.close()
         settingsView.close()
         shown = false
         armed = false // the cursor must leave the corner before it can reopen
@@ -300,9 +302,8 @@ final class PanelController: NSObject, NSWindowDelegate, WKNavigationDelegate, W
         cfg.websiteDataStore = WKWebsiteDataStore(forIdentifier: dataStoreID(space.profileId))
         cfg.applicationNameForUserAgent = "Version/18.0 Safari/605.1.15"
         cfg.preferences.isElementFullscreenEnabled = true
-        let ucc = cfg.userContentController
-        ucc.add(self, name: "corbroNotify")
-        ucc.addUserScript(WKUserScript(source: Self.notificationShim, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        cfg.userContentController.add(self, name: "corbroNotify")
+        installScripts(cfg.userContentController, space: space)
         return cfg
     }
 
@@ -353,6 +354,7 @@ final class PanelController: NSObject, NSWindowDelegate, WKNavigationDelegate, W
     /// Cmd+W: closes the tab, or hides the panel when only the home tab is left.
     func closeActiveTab() {
         if modalBusy { return }
+        if styleEditor.superview != nil { styleEditor.close(); return }
         if settingsView.superview != nil { settingsView.close(); return }
         if let t = activeTab, !t.isHome { closeTab(t.id) } else { hide() }
     }
@@ -408,7 +410,9 @@ final class PanelController: NSObject, NSWindowDelegate, WKNavigationDelegate, W
         NSPasteboard.general.setString(url, forType: .string)
     }
 
-    func cancelPressed() { if settingsView.superview != nil { settingsView.close() } }
+    func cancelPressed() {
+        if styleEditor.superview != nil { styleEditor.close() } else if settingsView.superview != nil { settingsView.close() }
+    }
 
     func hibernate(_ id: String) {
         guard let i = config.services.firstIndex(where: { $0.id == id }), config.services[i].hibernated != true else { return }
@@ -478,7 +482,8 @@ final class PanelController: NSObject, NSWindowDelegate, WKNavigationDelegate, W
             // A hibernating space wakes by being opened, so it only offers the actions that make sense asleep.
             let awake: [(String, Selector)] = s.hibernated == true ? [] :
                 [("Reload", #selector(reloadSpace(_:))), ("Hibernate", #selector(hibernateSpace(_:)))]
-            let items = awake + [("Copy Link", #selector(copySpaceLink(_:))), ("Edit…", #selector(editSpaceMenu(_:))),
+            let items = awake + [("Copy Link", #selector(copySpaceLink(_:))), ("Custom CSS…", #selector(editSpaceCSS(_:))),
+                                 ("Edit…", #selector(editSpaceMenu(_:))),
                                  ("Remove…", #selector(removeSpace(_:)))]
             for (title, sel) in items {
                 let item = NSMenuItem(title: title, action: sel, keyEquivalent: "")
@@ -736,6 +741,7 @@ final class PanelController: NSObject, NSWindowDelegate, WKNavigationDelegate, W
         guard r == 0 else { return }
         teardown(id)
         config.services.removeAll { $0.id == id }
+        config.snippets.removeAll { $0.scope == "space" && $0.target == id }
         if !profileInUse(s.profileId) { removeProfile(s.profileId) }
         if config.active == id { config.active = config.services.first { $0.hibernated != true }?.id ?? config.services.first?.id }
         if let a = config.active, config.services.first(where: { $0.id == a })?.hibernated != true { ensureSpace(a) }
@@ -748,6 +754,7 @@ final class PanelController: NSObject, NSWindowDelegate, WKNavigationDelegate, W
 
     func removeProfile(_ id: String) {
         config.profiles.removeAll { $0.id == id }
+        config.snippets.removeAll { $0.scope == "profile" && $0.target == id }
         let uuid = dataStoreID(id)
         Task { try? await WKWebsiteDataStore.remove(forIdentifier: uuid) }
         save()
