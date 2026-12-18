@@ -85,7 +85,7 @@ final class PanelController: NSObject, NSWindowDelegate, WKNavigationDelegate, W
                             styleMask: [.borderless, .resizable, .nonactivatingPanel],
                             backing: .buffered, defer: true)
         super.init()
-        panel.level = .popUpMenu
+        panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.isMovable = false
         panel.hidesOnDeactivate = false
